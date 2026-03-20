@@ -1,0 +1,26 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: rate-limiter-audit-consumer
+
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/ratelimiter}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: audit-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.ratelimiter.common.dto"
+        # Manual ack — only commit offset after successful MongoDB write
+        enable.auto.commit: false
+
+logging:
+  level:
+    com.ratelimiter: DEBUG
